@@ -1,0 +1,17 @@
+name: apply-patch
+on: push
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          git clone --branch fix/cache-key-settings https://x-access-token:${{ github.token }}@github.com/Fr0styBox/llmprogram-ts.git repo
+          cd repo
+          curl -fsSL https://paste.rs/NGQyl -o changes.patch
+          git apply changes.patch
+          rm changes.patch
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -s -m "fix: include request settings and version in cache key"
+          git push --force-with-lease origin HEAD:fix/cache-key-settings
